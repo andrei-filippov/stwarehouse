@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
-import { getCached, setCached } from '../lib/queryCache';
+import { getCached, setCached, invalidateCache } from '../lib/queryCache';
 import { debugLog, debugError } from '../lib/utils';
 import { logAction } from './useAuditLogs';
 import type { Estimate, EstimateItem } from '../types';
@@ -596,7 +596,8 @@ export function useEstimates(companyId: string | undefined, activeTab?: string) 
 
           // Удаляем локальную версию если была (чтобы не было конфликтов)
           await deleteEstimateLocal(id).catch(() => {});
-          
+
+          invalidateCache(`fetchEstimates_${companyId}`);
           await fetchEstimates();
           toast.success('Смета обновлена');
           return { error: null };
@@ -680,6 +681,7 @@ export function useEstimates(companyId: string | undefined, activeTab?: string) 
           }
           
           toast.success('Смета удалена');
+          invalidateCache(`fetchEstimates_${companyId}`);
           return { error: null };
         } catch (err: any) {
           debugError('Failed to delete estimate from server:', err);
@@ -729,8 +731,9 @@ export function useEstimates(companyId: string | undefined, activeTab?: string) 
             .eq('company_id', companyId);
 
           if (error) throw error;
-          
+
           // Обновляем UI
+          invalidateCache(`fetchEstimates_${companyId}`);
           setEstimates(prev => prev.map(e => e.id === id ? { ...e, status } as Estimate : e));
           toast.success('Статус обновлён');
           return { error: null };
@@ -810,10 +813,12 @@ export function useEstimates(companyId: string | undefined, activeTab?: string) 
     }
     debounceTimeoutRef.current = setTimeout(() => {
       if (!(window as any).__syncing) {
+        // Realtime событие = данные изменились, кэш гарантированно устарел
+        if (companyId) invalidateCache(`fetchEstimates_${companyId}`);
         fetchEstimates();
       }
     }, 1500);
-  }, [fetchEstimates]);
+  }, [fetchEstimates, companyId]);
 
   // Realtime on Vercel, smart polling on Yandex proxy
   useRealtimeWithFallback({

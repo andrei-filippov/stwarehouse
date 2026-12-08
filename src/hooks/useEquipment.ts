@@ -177,7 +177,7 @@ export function useEquipment(companyId: string | undefined) {
 
         if (equipError) throw equipError;
 
-        await fetchEquipment();
+        await fetchEquipment(true);
         toast.success('Оборудование добавлено в сметы');
         return { error: null, data: equipData };
       }
@@ -230,7 +230,7 @@ export function useEquipment(companyId: string | undefined) {
 
         if (!categoryId) {
           logger.warn('No category for cable_inventory');
-          await fetchEquipment();
+          await fetchEquipment(true);
           return { error: null, data: equipData };
         }
 
@@ -255,7 +255,7 @@ export function useEquipment(companyId: string | undefined) {
         if (invError) {
           logger.error('cable_inventory error:', invError);
           toast.error('Ошибка добавления на склад', { description: invError.message });
-          await fetchEquipment();
+          await fetchEquipment(true);
           return { error: null, data: equipData };
         }
 
@@ -265,7 +265,7 @@ export function useEquipment(companyId: string | undefined) {
           .update({ inventory_id: invData.id })
           .eq('id', equipData.id);
 
-        await fetchEquipment();
+        await fetchEquipment(true);
         toast.success('Оборудование добавлено в сметы и на склад');
         return { error: null, data: equipData };
       }
@@ -355,7 +355,7 @@ export function useEquipment(companyId: string | undefined) {
 
           if (error) throw error;
 
-          await fetchEquipment();
+          await fetchEquipment(true);
           toast.success('Оборудование обновлено');
           return { error: null };
         } catch (err) {
@@ -444,7 +444,7 @@ export function useEquipment(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchCategories();
+      await fetchCategories(true);
       toast.success('Категория добавлена');
       return { error: null };
     } catch (err: any) {
@@ -470,7 +470,7 @@ export function useEquipment(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchCategories();
+      await fetchCategories(true);
       toast.success('Категория обновлена');
       return { error: null };
     } catch (err: any) {
@@ -496,7 +496,7 @@ export function useEquipment(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchCategories();
+      await fetchCategories(true);
       toast.success('Категория удалена');
       return { error: null };
     } catch (err: any) {
@@ -560,7 +560,7 @@ export function useEquipment(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchEquipment();
+      await fetchEquipment(true);
       toast.success(`Добавлено ${items.length} позиций`);
       return { error: null, count: items.length };
     } catch (err: any) {

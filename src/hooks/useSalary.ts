@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 import { supabase, safeChannel } from '../lib/supabase';
-import { getCached, setCached } from '../lib/queryCache';
+import { getCached, setCached, invalidateCache } from '../lib/queryCache';
 
 export type PaymentType = 'regular' | 'advance' | 'bonus';
 
@@ -222,6 +222,7 @@ export function useSalary(companyId: string | undefined) {
 
       // Не вызываем fetchRecords — данные уже обновлены оптимистично
       // Realtime подписка придёт позже и синхронизирует с сервером
+      invalidateCache(`salary_records_${companyId}`);
       toast.success('Сохранено');
       return { error: null };
     } catch (err: any) {
@@ -245,6 +246,7 @@ export function useSalary(companyId: string | undefined) {
       // Оптимистичное удаление из локального состояния
       recentlyUpdatedIds.current.add(id);
       setRecords(prev => prev.filter(r => r.id !== id));
+      invalidateCache(`salary_records_${companyId}`);
 
       toast.success('Запись удалена');
       return { error: null };
@@ -280,6 +282,7 @@ export function useSalary(companyId: string | undefined) {
             clearTimeout(debounceTimeoutRef.current);
           }
           debounceTimeoutRef.current = setTimeout(() => {
+            invalidateCache(`salary_records_${companyId}`);
             fetchRecords();
           }, 500);
         }

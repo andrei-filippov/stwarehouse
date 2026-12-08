@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
 import { useRealtimeWithFallback } from './useRealtimeWithFallback';
-import { getCached, setCached } from '../lib/queryCache';
+import { getCached, setCached, invalidateCache } from '../lib/queryCache';
 import type { Expense } from '../types';
 import { createLogger } from '../lib/logger';
 
@@ -68,6 +68,7 @@ export function useExpenses(companyId: string | undefined) {
       }
 
       logger.info('Expense added:', data?.id);
+      invalidateCache(`fetchExpenses_${companyId}`);
       setExpenses(prev => prev.map(e => e.id === tempId ? data : e));
       toast.success('Расход добавлен');
       return { error: null, data };
@@ -95,6 +96,7 @@ export function useExpenses(companyId: string | undefined) {
 
       if (error) throw error;
 
+      invalidateCache(`fetchExpenses_${companyId}`);
       toast.success('Расход обновлён');
       return { error: null };
     } catch (err: any) {
@@ -120,6 +122,7 @@ export function useExpenses(companyId: string | undefined) {
 
       if (error) throw error;
 
+      invalidateCache(`fetchExpenses_${companyId}`);
       toast.success('Расход удалён');
       return { error: null };
     } catch (err: any) {
@@ -137,7 +140,10 @@ export function useExpenses(companyId: string | undefined) {
     channelName: 'expenses-changes',
     companyId,
     tables: [
-      { table: 'expenses', filter: `company_id=eq.${companyId}`, onChange: () => fetchExpenses() },
+      { table: 'expenses', filter: `company_id=eq.${companyId}`, onChange: () => {
+        invalidateCache(`fetchExpenses_${companyId}`);
+        fetchExpenses();
+      } },
     ],
     pollingIntervalMs: 300000, // 5 min
   });

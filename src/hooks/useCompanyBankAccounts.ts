@@ -45,7 +45,7 @@ export function useCompanyBankAccounts(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchAccounts();
+      await fetchAccounts(true);
       toast.success('Счет добавлен');
       return { error: null };
     } catch (err: any) {
@@ -66,7 +66,7 @@ export function useCompanyBankAccounts(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchAccounts();
+      await fetchAccounts(true);
       toast.success('Счет обновлен');
       return { error: null };
     } catch (err: any) {
@@ -87,7 +87,7 @@ export function useCompanyBankAccounts(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchAccounts();
+      await fetchAccounts(true);
       toast.success('Счет удален');
       return { error: null };
     } catch (err: any) {
@@ -110,7 +110,7 @@ export function useCompanyBankAccounts(companyId: string | undefined) {
     const channel = safeChannel('bank-accounts-changes')
       .on('postgres_changes',
         { event: '*', schema: 'public', table: 'company_bank_accounts', filter: `company_id=eq.${companyId}` },
-        () => { if (document.hidden) return; fetchAccounts(); }
+        () => { if (document.hidden) return; fetchAccounts(true); }
       )
       .subscribe();
 

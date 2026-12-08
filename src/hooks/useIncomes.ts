@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../lib/supabase';
 import { useRealtimeWithFallback } from './useRealtimeWithFallback';
-import { getCached, setCached } from '../lib/queryCache';
+import { getCached, setCached, invalidateCache } from '../lib/queryCache';
 import type { Income } from '../types/finance';
 import { createLogger } from '../lib/logger';
 
@@ -65,6 +65,7 @@ export function useIncomes(companyId: string | undefined) {
         throw error;
       }
 
+      invalidateCache(`fetchIncomes_${companyId}`);
       setIncomes(prev => prev.map(i => i.id === tempId ? data : i));
       toast.success('Поступление добавлено');
       return { error: null, data };
@@ -91,6 +92,7 @@ export function useIncomes(companyId: string | undefined) {
 
       if (error) throw error;
 
+      invalidateCache(`fetchIncomes_${companyId}`);
       toast.success('Поступление удалено');
       return { error: null };
     } catch (err: any) {
@@ -108,7 +110,10 @@ export function useIncomes(companyId: string | undefined) {
     channelName: 'income-changes',
     companyId,
     tables: [
-      { table: 'income', filter: `company_id=eq.${companyId}`, onChange: () => fetchIncomes() },
+      { table: 'income', filter: `company_id=eq.${companyId}`, onChange: () => {
+        invalidateCache(`fetchIncomes_${companyId}`);
+        fetchIncomes();
+      } },
     ],
     pollingIntervalMs: 300000, // 5 min
   });

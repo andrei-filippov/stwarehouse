@@ -244,7 +244,7 @@ export function useContracts(companyId: string | undefined) {
     channelName: 'contracts-changes',
     companyId,
     tables: [
-      { table: 'contracts', filter: `company_id=eq.${companyId}`, onChange: () => fetchContracts() },
+      { table: 'contracts', filter: `company_id=eq.${companyId}`, onChange: () => fetchContracts(true) },
     ],
     pollingIntervalMs: 300000, // 5 min
   });

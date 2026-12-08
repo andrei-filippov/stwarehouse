@@ -115,7 +115,7 @@ export function useChecklistsV2(companyId: string | undefined, activeTab?: strin
       if (error) throw error;
 
       toast.success('Чек-лист создан', { description: `Создано из сметы: ${estimate.event_name}` });
-      await fetchChecklists();
+      await fetchChecklists(true);
       return { data, error: null };
     } catch (err: any) {
       toast.error('Ошибка создания чек-листа', { description: err.message });
@@ -180,7 +180,7 @@ export function useChecklistsV2(companyId: string | undefined, activeTab?: strin
       if (itemsError) throw itemsError;
 
       toast.success('Комплект создан', { description: kit.name });
-      await fetchKits();
+      await fetchKits(true);
       return { data: kitData, error: null };
     } catch (err: any) {
       toast.error('Ошибка создания комплекта', { description: err.message });
@@ -240,7 +240,7 @@ export function useChecklistsV2(companyId: string | undefined, activeTab?: strin
       }
 
       toast.success('Комплект обновлен');
-      await fetchKits();
+      await fetchKits(true);
       return { error: null };
     } catch (err: any) {
       toast.error('Ошибка обновления', { description: err.message });
@@ -266,7 +266,7 @@ export function useChecklistsV2(companyId: string | undefined, activeTab?: strin
     } catch (err: any) {
       toast.error('Ошибка удаления', { description: err.message });
       // Refetch on error to restore state
-      await fetchKits();
+      await fetchKits(true);
       return { error: err };
     }
   }, [fetchKits, optimisticKits]);

@@ -70,7 +70,7 @@ export function useTemplates(companyId: string | undefined) {
         if (itemsError) throw itemsError;
       }
 
-      await fetchTemplates();
+      await fetchTemplates(true);
       toast.success('Шаблон создан');
       return { data: newTemplate, error: null };
     } catch (err: any) {
@@ -121,7 +121,7 @@ export function useTemplates(companyId: string | undefined) {
         }
       }
 
-      await fetchTemplates();
+      await fetchTemplates(true);
       toast.success('Шаблон обновлён');
       return { error: null };
     } catch (err: any) {
@@ -142,7 +142,7 @@ export function useTemplates(companyId: string | undefined) {
 
       if (error) throw error;
 
-      await fetchTemplates();
+      await fetchTemplates(true);
       toast.success('Шаблон удалён');
       return { error: null };
     } catch (err: any) {
@@ -161,7 +161,7 @@ export function useTemplates(companyId: string | undefined) {
     const channel = safeChannel('templates-changes')
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'templates', filter: `company_id=eq.${companyId}` },
-        () => { if (document.hidden) return; fetchTemplates(); }
+        () => { if (document.hidden) return; fetchTemplates(true); }
       )
       .subscribe();
 

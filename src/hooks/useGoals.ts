@@ -172,7 +172,7 @@ export function useGoals(companyId: string | undefined) {
     const channel = safeChannel('goals-changes')
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'goals', filter: `company_id=eq.${companyId}` },
-        () => { if (document.hidden) return; fetchTasks(); }
+        () => { if (document.hidden) return; fetchTasks(true); }
       )
       .subscribe();
 

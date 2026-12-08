@@ -259,7 +259,7 @@ export function useTargets(
     const channel = safeChannel('targets-changes')
       .on('postgres_changes',
         { event: '*', schema: 'public', table: 'targets', filter: `company_id=eq.${companyId}` },
-        () => { if (document.hidden) return; fetchTargets(); }
+        () => { if (document.hidden) return; fetchTargets(true); }
       )
       .subscribe();
 

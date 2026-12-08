@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'sonner';
 import { supabase, safeChannel } from '../lib/supabase';
-import { getCached, setCached } from '../lib/queryCache';
+import { getCached, setCached, invalidateCache } from '../lib/queryCache';
 import type { Staff } from '../types';
 
 export function useStaff(companyId: string | undefined) {
@@ -45,6 +45,7 @@ export function useStaff(companyId: string | undefined) {
 
       if (error) throw error;
 
+      invalidateCache(`fetchStaff_${companyId}`);
       await fetchStaff();
       toast.success('Сотрудник добавлен');
       return { error: null };
@@ -75,6 +76,7 @@ export function useStaff(companyId: string | undefined) {
         return { error: new Error('No rows updated') };
       }
 
+      invalidateCache(`fetchStaff_${companyId}`);
       await fetchStaff();
       toast.success('Данные обновлены');
       return { error: null };
@@ -96,6 +98,7 @@ export function useStaff(companyId: string | undefined) {
 
       if (error) throw error;
 
+      invalidateCache(`fetchStaff_${companyId}`);
       await fetchStaff();
       toast.success('Сотрудник удалён');
       return { error: null };
@@ -115,7 +118,11 @@ export function useStaff(companyId: string | undefined) {
     const channel = safeChannel('staff-changes')
       .on('postgres_changes', 
         { event: '*', schema: 'public', table: 'staff', filter: `company_id=eq.${companyId}` },
-        () => { if (document.hidden) return; fetchStaff(); }
+        () => {
+          if (document.hidden) return;
+          invalidateCache(`fetchStaff_${companyId}`);
+          fetchStaff();
+        }
       )
       .subscribe();
 

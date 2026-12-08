@@ -233,7 +233,7 @@ export function useCustomers(companyId: string | undefined) {
     channelName: 'customers-changes',
     companyId,
     tables: [
-      { table: 'customers', filter: `company_id=eq.${companyId}`, onChange: () => fetchCustomers() },
+      { table: 'customers', filter: `company_id=eq.${companyId}`, onChange: () => fetchCustomers(true) },
     ],
     pollingIntervalMs: 300000, // 5 min
   });
